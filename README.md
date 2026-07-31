@@ -11,9 +11,12 @@ Foundation spelling) and what they cost.
 Everything is runnable, so the claims are reproducible rather than asserted:
 
 ```bash
-swift run -c release Fidelity     # exits non-zero on any mismatch
+swift run -c release Fidelity     # 54,141 checks, seconds
+swift run -c release Exhaustive   # 2,978,260 checks, every enumerable input
 swift run -c release Benchmarks
 ```
+
+Both check suites exit non-zero on any mismatch and print every mismatch, uncapped.
 
 Release builds only. A debug build measures the optimiser, not the code.
 
@@ -31,13 +34,35 @@ why nothing here rests on a single measurement.
   Foundation freely.
 - `Implementations/Inlinable.swift` — `Shipped.seqHex` again, `@inlinable`. The
   only difference is cross-module specialization; see the finding below.
-- `Fidelity` — parity checks. 54,141 checks, currently 0 failures.
+- `Fidelity` — the fast suite. 54,141 checks, 0 failures.
+- `Exhaustive` — enumerates every input in each domain small enough to enumerate,
+  and labels each group `exhaustive` or `dense sweep` so partial coverage cannot
+  read as total. 2,978,260 checks, 0 failures:
 
-  A suite that has only ever passed is indistinguishable from a suite whose
-  assertions do nothing, so the failure path is verified by fault injection:
-  swapping the two nibble appends in `Shipped.seqHex` makes it report 368 failures
-  and exit 1. When failures exceed the print cap it says how many it withheld,
-  rather than showing a truncated list that looks complete.
+  | Group | Checks | Coverage |
+  | --- | --- | --- |
+  | Every `UInt8` x widths 0...4 x both cases | 2,560 | exhaustive |
+  | Every `UInt16` x both cases | 131,072 | exhaustive |
+  | Every `Int8`, sign placement | 256 | exhaustive |
+  | Every two-byte sequence | 65,536 | exhaustive |
+  | Every `Float16` bit pattern x widths 0...6 | 458,752 | exhaustive |
+  | Every thousandth in -200...200 x widths 0...4 | 2,000,005 | exhaustive |
+  | Exponents -300...300 x mantissas x widths | 18,030 | dense sweep |
+  | Edge values x widths 0...20 | 399 | exhaustive |
+  | Every supported width 0...64, all three variants | 1,365 | exhaustive |
+  | Every byte count 0...300,000, unit selection | 300,001 | exhaustive |
+  | Every 1024 boundary +/- 2 | 20 | exhaustive |
+
+  `Float16` is the widest float domain that is genuinely enumerable: all 65,536 bit
+  patterns, including every NaN and infinity encoding. `Float` would be 4.3 billion,
+  which at roughly a microsecond per check is over an hour, so wider floats are
+  covered by the exponent sweep and the edge-value list instead.
+
+  A suite that has only ever passed is indistinguishable from one whose assertions
+  do nothing, so both failure paths are verified by fault injection. Swapping the
+  nibble order in `Shipped.seqHex` makes `Fidelity` report 368 failures and exit 1.
+  Passing `fractionDigits - 1` to `vsnprintf` makes `Exhaustive` report 1,996,616
+  and exit 1.
 - `Benchmarks` — timings, three rounds per block, because ordering and thermal
   effects move these numbers by more than some of the differences being measured.
 
@@ -52,10 +77,19 @@ the correct answer is `2.67`. It also returns `0.00` for `-0.0`, and traps outri
 once `value * scale` leaves `UInt64`, which `1e30` does. Delegating to `vsnprintf`
 matches `String(format:)` byte for byte across the whole sweep.
 
-**Hex is verified exhaustively, not sampled.** All 256 byte values against
-`String(format:)` in both cases, in both the single-integer and whole-sequence
-forms. Worth being exhaustive when the output feeds a content hash, where one wrong
-nibble is a correctness bug rather than a cosmetic one.
+**Hex is verified exhaustively, not sampled.** Every `UInt8` and every `UInt16`
+against `String(format:)` in both cases, and every two-byte sequence. Worth being
+exhaustive when the output feeds a content hash, where one wrong nibble is a
+correctness bug rather than a cosmetic one.
+
+**Two padding helpers, two conventions.** Going exhaustive over signed input
+surfaced that the hex helper treats `minimumWidth` as a digit count with the sign
+outside it, so -5 at width 4 is `-0005`, while a separate zero-padder used for dates
+counts the sign within the width, giving `-005`. Each matches its own tests, and
+callers only ever pass unsigned values to the hex path, so this is latent rather
+than a live bug. It is the kind of thing sampled tests miss. Note that
+`String(format:)` is no oracle for signed hex at all: `printf("%04x", -128)` prints
+the two's-complement `ffffff80`.
 
 **A hand-rolled byte-count formatter had two bugs.** Rounding could reach a whole
 unit without carrying, so 1,048,575 bytes printed `1024.0 KB` instead of `1.0 MB`.
