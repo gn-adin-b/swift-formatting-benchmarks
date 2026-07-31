@@ -62,61 +62,61 @@ Each block is repeated 3 times, because ordering and thermal effects move these 
 
 64 bytes to hex: does the cross-module generic specialize?
   round 1:
-  map { String(format:) }.joined()   40049 ns/call
-  cross-module generic (as shipped)  3539 ns/call   11.3x vs map { String(format:) }.joined()
-  same body, @inlinable              213 ns/call   188.0x vs map { String(format:) }.joined()
-  before hoisting the tables         5571 ns/call   7.2x vs map { String(format:) }.joined()
+  map { String(format:) }.joined()   38640 ns/call
+  cross-module generic (as shipped)  2728 ns/call   14.2x vs map { String(format:) }.joined()
+  same body, @inlinable              197 ns/call   196.2x vs map { String(format:) }.joined()
+  before hoisting the tables         4353 ns/call   8.9x vs map { String(format:) }.joined()
   round 2:
-  map { String(format:) }.joined()   41868 ns/call
-  cross-module generic (as shipped)  2751 ns/call   15.2x vs map { String(format:) }.joined()
-  same body, @inlinable              189 ns/call   221.9x vs map { String(format:) }.joined()
-  before hoisting the tables         4410 ns/call   9.5x vs map { String(format:) }.joined()
+  map { String(format:) }.joined()   38302 ns/call
+  cross-module generic (as shipped)  2854 ns/call   13.4x vs map { String(format:) }.joined()
+  same body, @inlinable              194 ns/call   197.8x vs map { String(format:) }.joined()
+  before hoisting the tables         4380 ns/call   8.7x vs map { String(format:) }.joined()
   round 3:
-  map { String(format:) }.joined()   42728 ns/call
-  cross-module generic (as shipped)  2822 ns/call   15.1x vs map { String(format:) }.joined()
-  same body, @inlinable              194 ns/call   220.7x vs map { String(format:) }.joined()
-  before hoisting the tables         4429 ns/call   9.6x vs map { String(format:) }.joined()
+  map { String(format:) }.joined()   38665 ns/call
+  cross-module generic (as shipped)  2776 ns/call   13.9x vs map { String(format:) }.joined()
+  same body, @inlinable              193 ns/call   200.5x vs map { String(format:) }.joined()
+  before hoisting the tables         4575 ns/call   8.5x vs map { String(format:) }.joined()
 
 Double to two fraction digits
   round 1:
-  String(format:)          645 ns/call
-  shipped (vsnprintf)      346 ns/call   1.9x vs String(format:)
+  String(format:)          640 ns/call
+  shipped (vsnprintf)      339 ns/call   1.9x vs String(format:)
   withUnsafeBytes variant  279 ns/call   2.3x vs String(format:)
-  .lazy.map variant        435 ns/call   1.5x vs String(format:)
+  .lazy.map variant        386 ns/call   1.7x vs String(format:)
   round 2:
-  String(format:)          731 ns/call
-  shipped (vsnprintf)      1580 ns/call   0.5x vs String(format:)
-  withUnsafeBytes variant  285 ns/call   2.6x vs String(format:)
-  .lazy.map variant        574 ns/call   1.3x vs String(format:)
+  String(format:)          647 ns/call
+  shipped (vsnprintf)      330 ns/call   2.0x vs String(format:)
+  withUnsafeBytes variant  273 ns/call   2.4x vs String(format:)
+  .lazy.map variant        382 ns/call   1.7x vs String(format:)
   round 3:
-  String(format:)          985 ns/call
-  shipped (vsnprintf)      340 ns/call   2.9x vs String(format:)
-  withUnsafeBytes variant  354 ns/call   2.8x vs String(format:)
-  .lazy.map variant        397 ns/call   2.5x vs String(format:)
+  String(format:)          652 ns/call
+  shipped (vsnprintf)      331 ns/call   2.0x vs String(format:)
+  withUnsafeBytes variant  293 ns/call   2.2x vs String(format:)
+  .lazy.map variant        389 ns/call   1.7x vs String(format:)
 
 One byte to two hex digits
   round 1:
-  String(format:)  535 ns/call
-  shipped          32 ns/call   17.0x vs String(format:)
+  String(format:)  528 ns/call
+  shipped          30 ns/call   17.5x vs String(format:)
   round 2:
-  String(format:)  513 ns/call
-  shipped          31 ns/call   16.6x vs String(format:)
+  String(format:)  538 ns/call
+  shipped          31 ns/call   17.4x vs String(format:)
   round 3:
-  String(format:)  522 ns/call
-  shipped          31 ns/call   16.8x vs String(format:)
+  String(format:)  524 ns/call
+  shipped          32 ns/call   16.5x vs String(format:)
 
 String(format:) fixed overhead
   round 1:
-  String(format: "%d", 7)            513 ns/call
-  NSString(format:), no bridge back  408 ns/call
-  raw vsnprintf, reused buffer       275 ns/call
+  String(format: "%d", 7)            522 ns/call
+  NSString(format:), no bridge back  419 ns/call
+  raw vsnprintf, reused buffer       274 ns/call
   round 2:
-  String(format: "%d", 7)            513 ns/call
-  NSString(format:), no bridge back  416 ns/call
-  raw vsnprintf, reused buffer       326 ns/call
+  String(format: "%d", 7)            506 ns/call
+  NSString(format:), no bridge back  431 ns/call
+  raw vsnprintf, reused buffer       268 ns/call
   round 3:
-  String(format: "%d", 7)            1014 ns/call
-  NSString(format:), no bridge back  407 ns/call
-  raw vsnprintf, reused buffer       276 ns/call
+  String(format: "%d", 7)            516 ns/call
+  NSString(format:), no bridge back  414 ns/call
+  raw vsnprintf, reused buffer       274 ns/call
 
 ```

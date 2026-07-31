@@ -7,12 +7,20 @@ import Implementations
 var failures = 0
 var checks = 0
 
+/// Mismatches are capped so one systematic break cannot bury the report, but the cap announces
+/// itself: a truncated list that looks complete is worse than a long one.
+let maxReportedFailures = 20
+
 @MainActor
 func expect(_ actual: String, _ expected: String, _ context: @autoclosure () -> String) {
     checks += 1
     guard actual != expected else { return }
     failures += 1
-    if failures <= 20 { print("  MISMATCH \(context()): got \(actual), expected \(expected)") }
+    if failures <= maxReportedFailures {
+        print("  MISMATCH \(context()): got \(actual), expected \(expected)")
+    } else if failures == maxReportedFailures + 1 {
+        print("  ... more mismatches beyond the first \(maxReportedFailures); count follows at the end")
+    }
 }
 
 func section(_ title: String) { print("\n\(title)") }
@@ -128,5 +136,8 @@ for (value, expected) in negatives {
 // MARK: - Result
 
 print("\n\(checks) checks, \(failures) failures")
+if failures > maxReportedFailures {
+    print("\(failures - maxReportedFailures) mismatches were not printed")
+}
 if failures > 0 { exit(1) }
 print("all fidelity checks passed")

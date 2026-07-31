@@ -32,6 +32,12 @@ why nothing here rests on a single measurement.
 - `Implementations/Inlinable.swift` — `Shipped.seqHex` again, `@inlinable`. The
   only difference is cross-module specialization; see the finding below.
 - `Fidelity` — parity checks. 54,141 checks, currently 0 failures.
+
+  A suite that has only ever passed is indistinguishable from a suite whose
+  assertions do nothing, so the failure path is verified by fault injection:
+  swapping the two nibble appends in `Shipped.seqHex` makes it report 368 failures
+  and exit 1. When failures exceed the print cap it says how many it withheld,
+  rather than showing a truncated list that looks complete.
 - `Benchmarks` — timings, three rounds per block, because ordering and thermal
   effects move these numbers by more than some of the differences being measured.
 
