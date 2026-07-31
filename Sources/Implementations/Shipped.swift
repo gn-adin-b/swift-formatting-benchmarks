@@ -1,5 +1,5 @@
-// The implementations as shipped in CommonSwift/FoundationEssentialsExtras.
-// Only libc is imported here, matching the real package, which cannot use Foundation.
+// The replacements under test. Only libc is imported here, matching a package that compiles
+// against FoundationEssentials and so cannot reach Foundation's formatters.
 
 #if canImport(WASILibc)
 import WASILibc

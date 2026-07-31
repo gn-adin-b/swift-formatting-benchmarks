@@ -49,7 +49,7 @@ public func report(_ timings: [Timing], baseline: String? = nil) {
 public enum Inputs {
     public static let doubles: [Double] = (0 ..< 1024).map { 1.0 + Double($0) * 0.37 }
     public static let bytes: [UInt8] = (0 ..< 1024).map { UInt8(truncatingIfNeeded: $0 * 31) }
-    /// 64 distinct 64-byte payloads, the shape `Schema`'s `StateVector.hexString()` produces.
+    /// 64 distinct 64-byte payloads, a typical hash-digest-sized input.
     public static let payloads: [[UInt8]] = (0 ..< 64).map { offset in
         (0 ..< 64).map { UInt8(truncatingIfNeeded: $0 * 7 + offset) }
     }
